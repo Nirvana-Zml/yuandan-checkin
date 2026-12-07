@@ -1,0 +1,196 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>核验名单管理</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="{% static 'css/style.css' %}?v=20261206b">
+</head>
+<body class="page-roster">
+  <header class="checkin-header">
+    <h1>核验名单管理</h1>
+    <div class="operator">
+      <a href="/checkin/" class="btn btn-ghost btn-sm">← 返回检票</a>
+      <span>检票员：{{ operator }}</span>
+      <form method="post" action="{% url 'logout' %}">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-ghost btn-sm">退出登录</button>
+      </form>
+    </div>
+  </header>
+
+  <main class="roster-main">
+    {% if flash %}
+      <div class="flash flash-{{ flash.kind }}">{{ flash.text|linebreaksbr }}</div>
+    {% endif %}
+
+    <section class="roster-bar">
+      <form method="post" action="{% url 'roster_use' %}" class="roster-switch">
+        {% csrf_token %}
+        <input type="hidden" name="next" value="/roster/">
+        <div class="roster-pick">
+          <label for="roster-pick">名单文件</label>
+          <select id="roster-pick" name="roster_id" onchange="this.form.submit()">
+            <option value="">请选择名单</option>
+            {% for r in rosters %}
+              <option value="{{ r.id }}" {% if active and active.id == r.id %}selected{% endif %}>{{ r.name }}（{{ r.ticket_count }} 票）</option>
+            {% endfor %}
+          </select>
+        </div>
+        <p class="stats-line">
+          共 <b>{{ stats_total }}</b> 票 ·
+          已核验 <b class="stat-ok">{{ stats_checked }}</b> ·
+          未核验 <b>{{ stats_unchecked }}</b>
+        </p>
+        {% if active %}
+          <div class="roster-danger">
+            <button type="button" class="btn btn-ghost btn-sm" data-act="clear"
+                    data-name="{{ active.name }}">清空签到</button>
+            <button type="button" class="btn btn-danger btn-sm" data-act="drop"
+                    data-name="{{ active.name }}">删除这份名单</button>
+          </div>
+        {% endif %}
+      </form>
+    </section>
+
+    <section class="roster-tools">
+      <div class="tool-line">
+        <span class="tool-kicker">手工添加</span>
+        <form method="post" action="{% url 'roster_add' %}" class="inline-form">
+          {% csrf_token %}
+          <input type="text" name="name" placeholder="姓名" maxlength="32"
+                 autocomplete="off" spellcheck="false" required aria-label="姓名">
+          <input type="text" name="student_no" placeholder="学号" maxlength="32"
+                 autocomplete="off" spellcheck="false" required aria-label="学号">
+          <input type="text" name="ticket_no" placeholder="票号" maxlength="32"
+                 autocomplete="off" spellcheck="false" required aria-label="票号">
+          <button type="submit" class="btn btn-primary btn-sm">添加</button>
+        </form>
+      </div>
+      <div class="tool-line">
+        <span class="tool-kicker">Excel</span>
+        <form method="post" action="{% url 'roster_import' %}"
+              enctype="multipart/form-data" class="inline-form">
+          {% csrf_token %}
+          <label class="file-pick">
+            <input id="import-file" type="file" name="file" accept=".xlsx" required>
+            <span class="btn btn-ghost btn-sm">选择文件</span>
+            <span id="import-name" class="file-name">未选择文件</span>
+          </label>
+          <button type="submit" class="btn btn-primary btn-sm">导入 Excel</button>
+        </form>
+        <a class="btn btn-ghost btn-sm" href="{% url 'roster_export' %}">导出名单</a>
+      </div>
+      <p class="roster-hint">每个 Excel 文件是一份独立名单，检票前在本页或检票页选定要用的那一份。
+        表头必须有「姓名」「学号」「票号」三列，其他列会忽略；同名文件再次导入会并入该名单，不覆盖已有签到。
+        单条已核验记录不可修改或删除。清空签到会把这份名单全部改回未核验；删除这份名单会连已核验记录一起删掉。</p>
+    </section>
+
+    <form method="get" class="filter-bar">
+      <select name="status" aria-label="状态筛选">
+        <option value="all" {% if status == 'all' %}selected{% endif %}>全部状态</option>
+        <option value="checked" {% if status == 'checked' %}selected{% endif %}>已核验</option>
+        <option value="unchecked" {% if status == 'unchecked' %}selected{% endif %}>未核验</option>
+      </select>
+      <input type="text" name="q" value="{{ q }}" placeholder="搜索姓名 / 学号 / 票号"
+             autocomplete="off" spellcheck="false" aria-label="搜索学号或票号">
+      <button type="submit" class="btn btn-ghost btn-sm">筛选</button>
+      {% if q or status != 'all' %}
+        <a href="{% url 'roster' %}" class="btn btn-ghost btn-sm">清除</a>
+      {% endif %}
+    </form>
+
+    <table class="roster-table">
+      <thead>
+        <tr>
+          <th>姓名</th><th>学号</th><th>票号</th><th>状态</th>
+          <th>签到时间</th><th>检票员</th><th>操作</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for t in page_obj %}
+        <tr>
+          <td>{{ t.name }}</td>
+          <td class="mono">{{ t.student_no }}</td>
+          <td class="mono">{{ t.ticket_no }}</td>
+          <td>
+            {% if t.checked_in %}
+              <span class="tag tag-ok">已核验</span>
+            {% else %}
+              <span class="tag">未核验</span>
+            {% endif %}
+          </td>
+          <td>{% if t.checked_in %}{{ t.checked_in_at|date:"Y-m-d H:i:s" }}{% endif %}</td>
+          <td>{{ t.checked_in_by }}</td>
+          <td class="row-actions">
+            {% if t.checked_in %}
+              <button type="button" class="btn btn-ghost btn-sm" disabled
+                      title="已核验记录已锁定，为保留签到记录不可修改或删除">已锁定</button>
+            {% else %}
+              <button type="button" class="btn btn-ghost btn-sm" data-act="edit"
+                      data-id="{{ t.id }}" data-person="{{ t.name }}"
+                      data-student="{{ t.student_no }}"
+                      data-ticket="{{ t.ticket_no }}">编辑</button>
+              <button type="button" class="btn btn-ghost btn-sm row-del" data-act="delete"
+                      data-id="{{ t.id }}" data-person="{{ t.name }}"
+                      data-student="{{ t.student_no }}"
+                      data-ticket="{{ t.ticket_no }}">删除</button>
+            {% endif %}
+          </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="7" class="roster-empty">没有匹配的记录</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+
+    <nav class="pager" aria-label="分页">
+      {% if page_obj.has_previous %}
+        <a class="btn btn-ghost btn-sm"
+           href="{{ query_prefix }}{{ page_obj.previous_page_number }}">上一页</a>
+      {% endif %}
+      <span>第 {{ page_obj.number }} / {{ page_obj.paginator.num_pages }} 页</span>
+      {% if page_obj.has_next %}
+        <a class="btn btn-ghost btn-sm"
+           href="{{ query_prefix }}{{ page_obj.next_page_number }}">下一页</a>
+      {% endif %}
+    </nav>
+  </main>
+
+  <div id="modal" class="modal-overlay" hidden>
+    <div class="modal" role="alertdialog" aria-modal="true" aria-labelledby="modal-title">
+      <h2 id="modal-title"></h2>
+      <p id="modal-detail" class="modal-detail"></p>
+      <form id="modal-form" method="post" action="">
+        {% csrf_token %}
+        <div id="modal-fields" class="modal-fields" hidden>
+          <div class="field">
+            <label for="edit-name">姓名</label>
+            <input id="edit-name" name="name" type="text" maxlength="32"
+                   autocomplete="off" spellcheck="false">
+          </div>
+          <div class="field">
+            <label for="edit-student">学号</label>
+            <input id="edit-student" name="student_no" type="text" maxlength="32"
+                   autocomplete="off" autocapitalize="off" spellcheck="false">
+          </div>
+          <div class="field">
+            <label for="edit-ticket">票号</label>
+            <input id="edit-ticket" name="ticket_no" type="text" maxlength="32"
+                   autocomplete="off" autocapitalize="off" spellcheck="false">
+          </div>
+        </div>
+        <div class="modal-actions">
+          <button type="submit" id="modal-ok" class="btn btn-primary">保存修改</button>
+          <button type="button" id="modal-cancel" class="btn btn-ghost">取消</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="{% static 'js/roster_page.js' %}?v=20261206b"></script>
+</body>
+</html>

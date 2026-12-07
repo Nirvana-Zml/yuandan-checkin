@@ -1,0 +1,28 @@
+# 密钥与本地配置
+.env
+.env.*
+!.env.example
+
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+
+# 本地数据库与运行产物
+db.sqlite3
+staticfiles/
+
+# 名单、导出与备份（含学号等个人数据，不入库）
+data/*
+!data/.gitkeep
+
+# 证书
+nginx/certs/
+*.pem
+
+# 本地工具目录
+.codeartsdoer/
+.opencode/
+.security/

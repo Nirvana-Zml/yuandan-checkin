@@ -1,0 +1,6 @@
+# 锁定实际测试通过的补丁版本（方案第三部分要求）
+Django==5.2.19
+openpyxl==3.1.5
+psycopg[binary]==3.3.9
+gunicorn==27.0.1
+tzdata==2026.6

@@ -1,0 +1,356 @@
+/* =====================================================================
+   用户端 · 元旦晚会主题（红色喜庆 / 金色点缀）
+   - 在 style.css 之后加载，仅作用于 .page-user；
+   - 检票页（.page-checkin）与登录页（.page-login）不受影响；
+   - 全部为纯 CSS 动画，无任何外部依赖（本地托管原则，方案第三部分）。
+   ===================================================================== */
+
+/* ---------- 页面底色：红金舞台 ---------- */
+.page-user {
+  min-height: 100vh;
+  color: #fff6e6;
+  background:
+    radial-gradient(ellipse 62% 42% at 16% -6%, rgba(255, 94, 77, .48), transparent 62%),
+    radial-gradient(ellipse 48% 36% at 86% 6%, rgba(255, 196, 84, .28), transparent 64%),
+    radial-gradient(ellipse 80% 55% at 50% 110%, rgba(255, 120, 60, .22), transparent 66%),
+    linear-gradient(180deg, #a30d16 0%, #c01423 40%, #8c0a12 100%);
+  background-color: #8c0a12;
+  overflow-x: hidden;
+}
+
+/* 内容层置于装饰之上 */
+.page-user .wrap {
+  position: relative;
+  z-index: 1;
+  max-width: 27rem;
+  padding-top: 4.25rem;
+  padding-bottom: 3rem;
+}
+
+/* ---------- 顶部主视觉 ---------- */
+.hero { text-align: center; margin-bottom: 1.5rem; }
+
+.hero-badge {
+  display: inline-block;
+  padding: 0.32rem 1rem;
+  border: 1px solid rgba(255, 214, 106, .75);
+  border-radius: 999px;
+  background: linear-gradient(180deg, rgba(150, 12, 16, .55), rgba(120, 8, 12, .55));
+  color: #ffe9a8;
+  font-size: 0.88rem;
+  letter-spacing: 0.08em;
+  animation: badge-breath 3s ease-in-out infinite;
+}
+@keyframes badge-breath {
+  0%, 100% { box-shadow: 0 0 14px rgba(255, 150, 60, .35); }
+  50% { box-shadow: 0 0 24px rgba(255, 180, 80, .6); }
+}
+
+.page-user h1 {
+  margin: 0.75rem 0 0.35rem;
+  font-size: 2rem;
+  letter-spacing: 0.04em;
+  color: #ffe9a8;
+  text-shadow: 0 2px 16px rgba(255, 170, 60, .45);
+}
+.page-user h1::before { content: "✦ "; color: #ffd042; }
+.page-user h1::after { content: " ✦"; color: #ffd042; }
+
+.hero-sub { margin: 0.25rem 0 0; color: rgba(255, 235, 205, .85); font-size: 0.95rem; }
+
+/* ---------- 卡片（表单 / 结果）---------- */
+.card-fest,
+.page-user .result {
+  color: #1f2937;
+  background: linear-gradient(180deg, #fffdf6, #fff7ea);
+  border: 1px solid rgba(255, 208, 92, .85);
+  border-radius: 1rem;
+  box-shadow: 0 14px 34px rgba(78, 5, 9, .38);
+}
+.card-fest { padding: 1.5rem 1.25rem 1.4rem; margin-top: 0.25rem; }
+
+.page-user .result { margin-top: 1.5rem; padding: 1.25rem; }
+.page-user .result h2 { color: #a8071a; }
+.card-fest .muted, .page-user .result .muted { color: #6b7280; }
+
+/* 金色相框包住二维码（保持白底保证可扫描） */
+.page-user .qrcode-box {
+  margin: 0.5rem auto 0.25rem;
+  padding: 0.6rem;
+  background: #fff;
+  border: 3px solid #ffd042;
+  border-radius: 0.85rem;
+  box-shadow: 0 0 0 4px rgba(255, 208, 66, .25);
+  width: fit-content;
+}
+
+/* ---------- 表单细节 ---------- */
+.page-user .field label {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+.page-user .field label::before {
+  content: "";
+  width: 0.45rem;
+  height: 0.45rem;
+  border-radius: 50%;
+  background: #ffb43a;
+  box-shadow: 0 0 6px rgba(255, 180, 60, .9);
+}
+.page-user input:focus {
+  outline-color: #e02b1d;
+  border-color: #e02b1d;
+  box-shadow: 0 0 0 3px rgba(255, 208, 66, .35);
+}
+
+/* ---------- 按钮：红金渐变 + 循环扫光 ---------- */
+.page-user .btn-primary {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(180deg, #ff9d2e 0%, #ef3b2d 55%, #d31f1f 100%);
+  border: 1px solid #ffd76a;
+  box-shadow: 0 6px 16px rgba(220, 40, 30, .45);
+}
+.page-user .btn-primary:hover { filter: brightness(1.07); }
+.page-user .btn-primary:active { transform: translateY(1px); }
+.page-user .btn-primary::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: -70%;
+  width: 45%;
+  height: 100%;
+  background: linear-gradient(105deg, transparent, rgba(255, 255, 255, .4), transparent);
+  transform: skewX(-18deg);
+  animation: btn-shine 3.2s ease-in-out infinite;
+}
+@keyframes btn-shine {
+  0%, 55% { left: -70%; }
+  100% { left: 135%; }
+}
+
+/* ---------- 结果卡入场动画 ---------- */
+.page-user .result:not([hidden]) {
+  animation: pop-in 0.45s cubic-bezier(0.18, 0.9, 0.32, 1.25);
+}
+@keyframes pop-in {
+  from { opacity: 0; transform: translateY(10px) scale(0.97); }
+  to { opacity: 1; transform: none; }
+}
+
+/* ---------- 确认列表 / 页脚 ---------- */
+.page-user .confirm-list div { border-bottom: 1px dashed #eddba8; }
+.page-user .confirm-list dt { color: #a16207; }
+.page-user .confirm-list dd { color: #9a121c; }
+.page-user code {
+  background: #fdf3dd;
+  border: 1px solid #f3e2b8;
+  border-radius: 0.35rem;
+  padding: 0.08rem 0.3rem;
+  word-break: break-all;
+}
+.page-user footer { color: rgba(255, 240, 212, .8); }
+.fest-greeting { margin: 0 0 0.35rem; color: #ffe9a8; font-size: 0.95rem; }
+
+/* =====================================================================
+   动态装饰层（.fest-decor 内均为纯视觉元素，aria-hidden）
+   ===================================================================== */
+.fest-decor {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 0;
+}
+.fest-decor * { pointer-events: none; }
+
+/* ---------- 灯笼（纯 CSS 手绘，轻微摇摆）---------- */
+.lantern {
+  position: fixed;
+  top: -4px;
+  z-index: 0;
+  width: 56px;
+  transform-origin: top center;
+  animation: sway 3.8s ease-in-out infinite;
+}
+.lantern-l { left: 3.5%; }
+.lantern-r { right: 3.5%; animation-delay: -1.9s; }
+
+.lantern-string {
+  display: block;
+  width: 2px;
+  height: 36px;
+  margin: 0 auto;
+  background: linear-gradient(180deg, rgba(255, 214, 106, .9), rgba(255, 214, 106, .4));
+}
+.lantern-body {
+  position: relative;
+  width: 56px;
+  height: 68px;
+  margin: 0 auto;
+  border-radius: 50% / 46%;
+  background: radial-gradient(circle at 50% 40%, #ff7a54 0%, #e8361f 55%, #b3121a 100%);
+  box-shadow:
+    inset 0 -6px 12px rgba(120, 6, 10, .45),
+    inset 0 4px 10px rgba(255, 210, 110, .5),
+    0 6px 22px rgba(255, 110, 40, .35);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.lantern-body::before,
+.lantern-body::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 30px;
+  height: 7px;
+  border-radius: 3px;
+  background: linear-gradient(180deg, #ffe08a, #d99a26);
+}
+.lantern-body::before { top: -5px; }
+.lantern-body::after { bottom: -5px; }
+.lantern-body span {
+  color: #ffd76a;
+  font-size: 1.35rem;
+  font-weight: 700;
+  text-shadow: 0 0 8px rgba(255, 200, 90, .6);
+}
+.lantern-tassel { display: block; }
+.lantern-tassel::before {
+  content: "";
+  display: block;
+  width: 6px;
+  height: 6px;
+  margin: 2px auto 0;
+  border-radius: 50%;
+  background: #ffd76a;
+}
+.lantern-tassel::after {
+  content: "";
+  display: block;
+  width: 3px;
+  height: 26px;
+  margin: 1px auto 0;
+  border-radius: 2px;
+  background: linear-gradient(180deg, #ffd76a, #ff9a3d);
+}
+@keyframes sway {
+  0%, 100% { transform: rotate(4deg) scale(var(--ls, 1)); }
+  50% { transform: rotate(-4deg) scale(var(--ls, 1)); }
+}
+
+/* ---------- 烟花（扩散双色光环）---------- */
+.firework {
+  position: fixed;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #ffe9a8;
+  opacity: 0;
+  z-index: 0;
+  animation: fw-flash var(--fd, 3s) ease-out infinite;
+  animation-delay: var(--t, 0s);
+}
+.firework::before,
+.firework::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  opacity: 0;
+  animation: fw-ring var(--fd, 3s) ease-out infinite;
+}
+.firework::before {
+  border: 2px solid rgba(255, 214, 106, .95);
+  animation-delay: var(--t, 0s);
+}
+.firework::after {
+  border: 2px solid rgba(255, 128, 92, .85);
+  animation-delay: calc(var(--t, 0s) + 0.45s);
+}
+@keyframes fw-flash {
+  0% { opacity: 1; transform: scale(1); }
+  8% { opacity: 1; transform: scale(2.2); }
+  16% { opacity: 0; transform: scale(1); }
+  100% { opacity: 0; }
+}
+@keyframes fw-ring {
+  0% { transform: translate(-50%, -50%) scale(0.2); opacity: 1; }
+  65% { opacity: .55; }
+  100% { transform: translate(-50%, -50%) scale(9); opacity: 0; }
+}
+
+.fw-1 { left: 10%; top: 15%; --t: 0s;   --fd: 3.2s; }
+.fw-2 { left: 78%; top: 9%;  --t: 1.1s; --fd: 2.7s; }
+.fw-3 { left: 57%; top: 32%; --t: 2.2s; --fd: 3.6s; }
+.fw-4 { left: 25%; top: 36%; --t: 0.6s; --fd: 4s; }
+
+/* ---------- 星光闪烁 ---------- */
+.stars i {
+  position: fixed;
+  display: block;
+  left: var(--x);
+  top: var(--y);
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: #ffe9a8;
+  box-shadow: 0 0 7px 2px rgba(255, 220, 130, .55);
+  animation: twinkle 2.6s ease-in-out infinite;
+  animation-delay: var(--t, 0s);
+}
+@keyframes twinkle {
+  0%, 100% { opacity: .15; transform: scale(.7); }
+  50% { opacity: 1; transform: scale(1.2); }
+}
+
+/* ---------- 彩带飘落 ---------- */
+.confetti i {
+  position: fixed;
+  display: block;
+  top: -6vh;
+  left: var(--x);
+  width: 7px;
+  height: 13px;
+  border-radius: 2px;
+  background: var(--c, #ffd76a);
+  opacity: .8;
+  animation: confetti-fall var(--d, 12s) linear infinite;
+  animation-delay: var(--t, 0s);
+}
+@keyframes confetti-fall {
+  0% { transform: translateY(0) rotate(0deg); }
+  100% { transform: translateY(114vh) rotate(560deg); }
+}
+
+/* ---------- 小屏适配 ---------- */
+@media (max-width: 560px) {
+  .lantern { --ls: 0.72; }
+  .lantern-l { left: 1.5%; }
+  .lantern-r { right: 1.5%; }
+  .page-user .wrap { padding-top: 5rem; }
+  .page-user h1 { font-size: 1.7rem; }
+}
+
+/* ---------- 减弱动效偏好：装饰静止、彩带隐藏 ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .lantern,
+  .firework,
+  .firework::before,
+  .firework::after,
+  .stars i,
+  .confetti i,
+  .hero-badge,
+  .page-user .btn-primary,
+  .page-user .btn-primary::after,
+  .page-user .result:not([hidden]) {
+    animation: none !important;
+  }
+  .confetti i { display: none; }
+}

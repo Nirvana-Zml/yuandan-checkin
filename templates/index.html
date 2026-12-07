@@ -1,0 +1,121 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#a30d16">
+  <title>元旦晚会 · 入场二维码</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="{% static 'css/style.css' %}?v=20261203b">
+  <link rel="stylesheet" href="{% static 'css/user_theme.css' %}">
+</head>
+<body class="page-user">
+
+  {# 动态装饰层：纯视觉，无交互，读屏忽略 #}
+  <div class="fest-decor" aria-hidden="true">
+    <div class="lantern lantern-l">
+      <i class="lantern-string"></i>
+      <div class="lantern-body"><span>元</span></div>
+      <i class="lantern-tassel"></i>
+    </div>
+    <div class="lantern lantern-r">
+      <i class="lantern-string"></i>
+      <div class="lantern-body"><span>旦</span></div>
+      <i class="lantern-tassel"></i>
+    </div>
+
+    <div class="firework fw-1"></div>
+    <div class="firework fw-2"></div>
+    <div class="firework fw-3"></div>
+    <div class="firework fw-4"></div>
+
+    <div class="stars">
+      <i style="--x:7%;  --y:20%; --t:0s"></i>
+      <i style="--x:19%; --y:9%;  --t:.5s"></i>
+      <i style="--x:32%; --y:27%; --t:1s"></i>
+      <i style="--x:46%; --y:6%;  --t:1.4s"></i>
+      <i style="--x:64%; --y:12%; --t:.8s"></i>
+      <i style="--x:79%; --y:25%; --t:1.8s"></i>
+      <i style="--x:91%; --y:11%; --t:.3s"></i>
+      <i style="--x:55%; --y:31%; --t:2s"></i>
+      <i style="--x:14%; --y:44%; --t:1.2s"></i>
+      <i style="--x:86%; --y:40%; --t:.6s"></i>
+    </div>
+
+    <div class="confetti">
+      <i style="--x:3%;  --d:11s; --t:-2s;   --c:#ffd76a"></i>
+      <i style="--x:11%; --d:14s; --t:-7s;   --c:#ff8f6b"></i>
+      <i style="--x:19%; --d:9s;  --t:-4s;   --c:#ffe9a8"></i>
+      <i style="--x:27%; --d:16s; --t:-10s;  --c:#ff5f52"></i>
+      <i style="--x:35%; --d:12s; --t:-1s;   --c:#f7c948"></i>
+      <i style="--x:43%; --d:10s; --t:-6s;   --c:#ffd76a"></i>
+      <i style="--x:52%; --d:15s; --t:-9s;   --c:#ff9d6b"></i>
+      <i style="--x:60%; --d:13s; --t:-3s;   --c:#ffe9a8"></i>
+      <i style="--x:68%; --d:10s; --t:-8s;   --c:#ff5f52"></i>
+      <i style="--x:76%; --d:17s; --t:-5s;   --c:#f7c948"></i>
+      <i style="--x:84%; --d:12s; --t:-11s;  --c:#ff8f6b"></i>
+      <i style="--x:93%; --d:14s; --t:-1.5s; --c:#ffd76a"></i>
+    </div>
+  </div>
+
+  <main class="wrap">
+    <header class="hero">
+      <div class="hero-badge">🎊 元旦晚会 🎊</div>
+      <h1>入场二维码</h1>
+      <p class="hero-sub">填写姓名、学号和票号生成二维码，到场时向检票员出示本二维码即可。</p>
+    </header>
+
+    <form id="qr-form" class="card-fest" novalidate>
+      <div class="field">
+        <label for="full-name">姓名</label>
+        <input id="full-name" name="name" type="text" autocomplete="name"
+               autocapitalize="off" spellcheck="false"
+               maxlength="{{ rules.name.max_length }}"
+               pattern="{{ rules.name.pattern }}"
+               title="{{ rules.name.title }}"
+               placeholder="如 张三" required>
+      </div>
+      <div class="field">
+        <label for="student-no">学号</label>
+        <input id="student-no" name="student_no" type="text" inputmode="latin"
+               autocomplete="off" autocapitalize="off" spellcheck="false"
+               maxlength="{{ rules.student_no.max_length }}"
+               pattern="{{ rules.student_no.pattern }}"
+               title="{{ rules.student_no.title }}"
+               placeholder="如 20240001" required>
+      </div>
+      <div class="field">
+        <label for="ticket-no">票号</label>
+        <input id="ticket-no" name="ticket_no" type="text" inputmode="latin"
+               autocomplete="off" autocapitalize="off" spellcheck="false"
+               maxlength="{{ rules.ticket_no.max_length }}"
+               pattern="{{ rules.ticket_no.pattern }}"
+               title="{{ rules.ticket_no.title }}"
+               placeholder="如 A000123" required>
+      </div>
+      <p id="form-error" class="form-error" hidden></p>
+      <button type="submit" class="btn btn-primary btn-block">生成二维码</button>
+    </form>
+
+    <section id="result" class="result" hidden>
+      <h2>🎫 请截图保存</h2>
+      <div id="qrcode" class="qrcode-box" aria-label="入场二维码"></div>
+      <dl class="confirm-list">
+        <div><dt>姓名</dt><dd id="show-name"></dd></div>
+        <div><dt>学号</dt><dd id="show-student"></dd></div>
+        <div><dt>票号</dt><dd id="show-ticket"></dd></div>
+      </dl>
+      <p class="notice">到场时向检票员出示本二维码即可</p>
+    </section>
+
+    <footer class="muted small">
+      <p class="fest-greeting">🎉 祝您元旦快乐、晚会尽兴！</p>
+      
+    </footer>
+  </main>
+  <script src="{% static 'js/vendor/qrcode.min.js' %}?v=20261207a"></script>
+  <script src="{% static 'js/user_page.js' %}?v=20261207a"></script>
+</body>
+</html>

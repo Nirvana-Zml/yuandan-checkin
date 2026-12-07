@@ -1,0 +1,17 @@
+# 不要打进镜像的内容（密钥、名单数据、本地产物）
+.env
+.env.*
+!.env.example
+data/
+db.sqlite3
+staticfiles/
+__pycache__/
+*.pyc
+.venv/
+.git/
+.codeartsdoer/
+.opencode/
+.security/
+*.md
+!README.md
+*.docx

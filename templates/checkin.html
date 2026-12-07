@@ -1,0 +1,92 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="csrf-token" content="{{ csrf_token }}">
+  <title>扫码签到核验</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="{% static 'css/style.css' %}?v=20261203c">
+</head>
+<body class="page-checkin">
+  <header class="checkin-header">
+    <h1>扫码签到核验</h1>
+    <div class="operator">
+      <a href="/roster/" class="btn btn-ghost btn-sm">名单管理</a>
+      <span>检票员：{{ operator }}</span>
+      <form method="post" action="{% url 'logout' %}">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-ghost btn-sm">退出登录</button>
+      </form>
+    </div>
+  </header>
+
+  <main class="checkin-main">
+    <div class="checkin-col-scan">
+      <form method="post" action="{% url 'roster_use' %}" class="roster-switch">
+        {% csrf_token %}
+        <input type="hidden" name="next" value="/checkin/">
+        <label for="roster-pick">检票名单</label>
+        <select id="roster-pick" name="roster_id" onchange="this.form.submit()">
+          <option value="">请选择名单文件</option>
+          {% for r in rosters %}
+            <option value="{{ r.id }}" {% if active and active.id == r.id %}selected{% endif %}>{{ r.name }}（{{ r.ticket_count }} 票）</option>
+          {% endfor %}
+        </select>
+      </form>
+      <form id="scan-form">
+        <label class="scan-label" for="scan-input">扫码（回车提交）</label>
+        <input id="scan-input" type="text" autocomplete="off" autocapitalize="off"
+               spellcheck="false" autofocus aria-label="扫码输入框">
+        <p id="blur-hint" class="blur-hint" hidden>请点击扫码框</p>
+      </form>
+
+      <div id="banner" class="banner" hidden>
+        <p id="banner-main" class="banner-main"></p>
+        <p id="banner-sub" class="banner-sub"></p>
+      </div>
+
+      <section class="manual-block">
+        <h2 class="scan-label">手动核验</h2>
+        <form id="manual-form" class="manual-form">
+          <div class="field">
+            <label for="manual-student">学号</label>
+            <input id="manual-student" type="text" inputmode="latin" autocomplete="off"
+                   autocapitalize="off" spellcheck="false"
+                   maxlength="{{ rules.student_no.max_length }}"
+                   pattern="{{ rules.student_no.pattern }}"
+                   title="{{ rules.student_no.title }}"
+                   placeholder="学号">
+          </div>
+          <div class="field">
+            <label for="manual-ticket">票号</label>
+            <input id="manual-ticket" type="text" inputmode="latin" autocomplete="off"
+                   autocapitalize="off" spellcheck="false"
+                   maxlength="{{ rules.ticket_no.max_length }}"
+                   pattern="{{ rules.ticket_no.pattern }}"
+                   title="{{ rules.ticket_no.title }}"
+                   placeholder="票号">
+          </div>
+          <button type="submit" class="btn btn-primary">核验</button>
+        </form>
+      </section>
+
+      <p class="muted small">扫码枪读码声仅表示已读取内容，请以本页显示的核验结果为准。人工核验填写学号和票号即可。</p>
+    </div>
+
+    <aside class="live-panel" aria-label="实时已核验名单">
+      <div class="live-head">
+        <h2>已核验名单</h2>
+        <span class="live-stats"><b id="live-checked">0</b> / <span id="live-total">0</span> 票</span>
+      </div>
+      <ol id="live-list" class="live-list"></ol>
+      <p class="live-foot"><a href="/roster/">完整名单 / 导出 →</a></p>
+    </aside>
+  </main>
+
+  <script src="{% static 'js/checkin_page.js' %}?v=20261206b"></script>
+  <script src="{% static 'js/live_log.js' %}?v=20261206b"></script>
+</body>
+</html>
